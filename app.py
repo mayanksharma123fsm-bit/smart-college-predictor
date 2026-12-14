@@ -14,10 +14,15 @@ st.set_page_config(
 # --- CUSTOM CSS FOR MODERN UI ---
 st.markdown("""
 <style>
-    /* Main layout spacing */
+    /* Main layout spacing - Fixed top clipping */
     .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
+        padding-top: 3.8rem !important;
+        padding-bottom: 2rem !important;
+    }
+    
+    /* Clean transparent header bar */
+    header[data-testid="stHeader"] {
+        background-color: transparent !important;
     }
     
     /* Hero Banner */
@@ -26,6 +31,7 @@ st.markdown("""
         padding: 28px 32px;
         border-radius: 16px;
         color: white;
+        margin-top: 8px;
         margin-bottom: 24px;
         box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
     }
