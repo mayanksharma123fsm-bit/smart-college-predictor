@@ -7,70 +7,74 @@ import joblib
 st.set_page_config(
     page_title="Smart College Predictor | MP-DTE 2026",
     page_icon="🎓",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    layout="centered",  # Mobile aur Desktop dono ke liye best balance
+    initial_sidebar_state="collapsed"
 )
 
-# --- CUSTOM CSS FOR MODERN UI ---
+# --- CUSTOM CSS FOR RESPONSIVE UI (MOBILE + DESKTOP) ---
 st.markdown("""
 <style>
     /* Main layout spacing */
     .block-container {
-        padding-top: 1.5rem;
-        padding-bottom: 2rem;
+        padding-top: 1.2rem;
+        padding-bottom: 2.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        max-width: 960px;
     }
     
     /* Hero Banner */
     .hero-box {
         background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
-        padding: 28px 32px;
+        padding: 24px 28px;
         border-radius: 16px;
         color: white;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
         box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
     }
     .hero-title {
-        font-size: 2.1rem;
+        font-size: 2rem;
         font-weight: 800;
         margin: 0;
         letter-spacing: -0.5px;
+        line-height: 1.2;
     }
     .hero-subtitle {
-        font-size: 1.05rem;
+        font-size: 1rem;
         opacity: 0.92;
         margin-top: 6px;
         margin-bottom: 0;
     }
 
-    /* Uniform Metric Cards (Fixed Height & Single-Line Labels) */
+    /* Responsive KPI Metric Cards */
     .metric-card {
         background-color: #ffffff;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-        padding: 16px 12px;
-        height: 112px;
+        padding: 14px 10px;
+        height: 100px;
         display: flex;
         flex-direction: column;
         justify-content: center;
         align-items: center;
         text-align: center;
         box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        margin-bottom: 8px;
     }
     .metric-value {
-        font-size: 1.85rem;
+        font-size: 1.75rem;
         font-weight: 800;
         line-height: 1.1;
         margin: 0;
         color: #111827;
     }
     .metric-label {
-        font-size: 0.8rem;
+        font-size: 0.78rem;
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.4px;
         color: #4b5563;
-        margin-top: 8px;
-        white-space: nowrap;
+        margin-top: 6px;
     }
 
     /* College Recommendation Cards */
@@ -79,7 +83,7 @@ st.markdown("""
         border: 1px solid #e5e7eb;
         border-left: 5px solid #3b82f6;
         border-radius: 12px;
-        padding: 16px 20px;
+        padding: 16px 18px;
         margin-bottom: 12px;
         box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
@@ -87,27 +91,80 @@ st.markdown("""
     .college-card.moderate { border-left-color: #f59e0b; }
     .college-card.dream { border-left-color: #ef4444; }
     
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
     .college-name {
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         font-weight: 700;
         color: #1f2937;
-        margin-bottom: 4px;
+        line-height: 1.3;
+    }
+    .chance-badge {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: #111827;
+        background: #f3f4f6;
+        padding: 3px 8px;
+        border-radius: 20px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .college-meta {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
         color: #4b5563;
         margin-bottom: 8px;
     }
     .branch-pill {
         display: inline-block;
-        background: #f3f4f6;
-        color: #374151;
-        padding: 4px 10px;
+        background: #eff6ff;
+        color: #1e40af;
+        border: 1px solid #dbeafe;
+        padding: 4px 9px;
         border-radius: 6px;
-        font-size: 0.82rem;
-        margin-right: 6px;
-        margin-top: 4px;
+        font-size: 0.8rem;
+        margin-right: 5px;
+        margin-top: 5px;
         font-weight: 500;
+    }
+
+    /* Mobile Specific Adjustments */
+    @media (max-width: 768px) {
+        .hero-box {
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .hero-title {
+            font-size: 1.45rem;
+        }
+        .hero-subtitle {
+            font-size: 0.88rem;
+        }
+        .metric-card {
+            height: 88px;
+            padding: 10px 8px;
+        }
+        .metric-value {
+            font-size: 1.5rem;
+        }
+        .metric-label {
+            font-size: 0.72rem;
+        }
+        .college-card {
+            padding: 14px;
+        }
+        .college-name {
+            font-size: 0.98rem;
+        }
+        .stButton > button {
+            min-height: 46px;
+            font-size: 1rem !important;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -137,34 +194,32 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# --- SIDEBAR: STUDENT INPUTS ---
-with st.sidebar:
+# --- MAIN SCREEN INPUT CARD (Mobile & Desktop Friendly) ---
+with st.container(border=True):
     st.markdown("### 🧑‍🎓 Student Profile")
-    st.caption("Enter your JEE Mains and counselling details below:")
     
-    student_rank = st.number_input(
-        "JEE Mains CRL Rank",
-        min_value=1,
-        max_value=1500000,
-        value=140000,
-        step=1000,
-        help="Enter your All India Common Rank List (CRL) rank"
-    )
-    
-    col_s1, col_s2 = st.columns(2)
-    with col_s1:
-        category = st.selectbox("Category", ["OPEN", "OBC", "EWS", "SC", "ST"])
-    with col_s2:
-        gender_ui = st.selectbox("Gender", ["Male", "Female"])
-        
-    domicile = st.selectbox("Domicile State", ["Madhya Pradesh", "Outside MP"])
-    round_name = st.selectbox("Counselling Round", ["Round 1", "Round 2"])
-    
-    st.markdown("---")
-    predict_btn = st.button("🚀 Predict Eligible Colleges", type="primary", use_container_width=True)
-    
-    st.markdown("---")
-    st.info("💡 **Guide:** **Safe** indicates high admission probability, **Moderate** matches your rank range, and **Dream** represents ambitious choices.")
+    with st.form("predictor_form"):
+        col1, col2 = st.columns(2)
+        with col1:
+            student_rank = st.number_input(
+                "JEE Mains CRL Rank",
+                min_value=1,
+                max_value=1500000,
+                value=140000,
+                step=1000,
+                help="Enter your All India Common Rank List (CRL) rank"
+            )
+            domicile = st.selectbox("Domicile State", ["Madhya Pradesh", "Outside MP"])
+            
+        with col2:
+            sub_col1, sub_col2 = st.columns(2)
+            with sub_col1:
+                category = st.selectbox("Category", ["OPEN", "OBC", "EWS", "SC", "ST"])
+            with sub_col2:
+                gender_ui = st.selectbox("Gender", ["Male", "Female"])
+            round_name = st.selectbox("Counselling Round", ["Round 1", "Round 2"])
+            
+        predict_btn = st.form_submit_button("🚀 Predict Eligible Colleges", type="primary", use_container_width=True)
 
 # Map UI Gender for dataset compatibility
 model_gender = "Gender-Neutral" if gender_ui == "Male" else "Female"
@@ -221,14 +276,7 @@ if predict_btn:
 
 # --- DISPLAY RESULTS ---
 if 'results' not in st.session_state:
-    st.markdown("""
-    <div style="text-align: center; padding: 50px 20px; background: #1e293b; border-radius: 14px; border: 1px dashed #475569;">
-        <h3 style="color: #f8fafc; margin-bottom: 8px;">👈 Enter Your Details in the Sidebar</h3>
-        <p style="color: #94a3b8; max-width: 520px; margin: 0 auto;">
-            Select your JEE CRL rank, category, and domicile state, then click <b>"Predict Eligible Colleges"</b> to generate your personalized college list.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.info("💡 **Guide:** Fill your JEE rank and details above, then tap **Predict Eligible Colleges**. **Safe** = high chance, **Moderate** = close to rank, **Dream** = ambitious.")
 
 else:
     results_df = st.session_state['results']
@@ -236,33 +284,37 @@ else:
     if results_df.empty:
         st.warning("⚠️ No eligible colleges found for this rank. Please adjust your rank or category filters.")
     else:
-        # 1. KPI Summary Row (Aligned Cards)
+        st.markdown("### 📊 Prediction Summary")
+        
+        # 1. KPI Summary Row (2x2 Grid works cleanly on mobile & desktop)
         total_colleges = len(results_df)
         safe_count = len(results_df[results_df['Chance'] == 'Safe'])
         mod_count = len(results_df[results_df['Chance'] == 'Moderate'])
         dream_count = len(results_df[results_df['Chance'] == 'Dream'])
 
-        m1, m2, m3, m4 = st.columns(4)
-        with m1:
+        row1_c1, row1_c2 = st.columns(2)
+        with row1_c1:
             st.markdown(f'<div class="metric-card"><p class="metric-value" style="color:#2563eb;">{total_colleges}</p><p class="metric-label">Total Colleges</p></div>', unsafe_allow_html=True)
-        with m2:
-            st.markdown(f'<div class="metric-card"><p class="metric-value" style="color:#10b981;">{safe_count}</p><p class="metric-label">🟢 Safe</p></div>', unsafe_allow_html=True)
-        with m3:
+        with row1_c2:
+            st.markdown(f'<div class="metric-card"><p class="metric-value" style="color:#10b981;">{safe_count}</p><p class="metric-label">🟢 Safe Options</p></div>', unsafe_allow_html=True)
+
+        row2_c1, row2_c2 = st.columns(2)
+        with row2_c1:
             st.markdown(f'<div class="metric-card"><p class="metric-value" style="color:#f59e0b;">{mod_count}</p><p class="metric-label">🟡 Moderate</p></div>', unsafe_allow_html=True)
-        with m4:
+        with row2_c2:
             st.markdown(f'<div class="metric-card"><p class="metric-value" style="color:#ef4444;">{dream_count}</p><p class="metric-label">🔴 Dream</p></div>', unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # 2. Filters & Search Bar
-        f1, f2, f3 = st.columns([2, 1.5, 1.5])
-        with f1:
-            search_query = st.text_input("🔍 Search College, Branch, or City", placeholder="e.g., CSE, SGSITS, Indore, IT...")
-        with f2:
-            chance_filter = st.multiselect("Filter by Admission Chance", ["Safe", "Moderate", "Dream"], default=[])
-        with f3:
-            cities = sorted(results_df['City'].unique().tolist())
-            city_filter = st.multiselect("Filter by City", cities, default=[])
+        # 2. Filters & Search Bar (Collapsible on mobile so results stay visible)
+        with st.expander("🔍 Search & Filter Results", expanded=True):
+            search_query = st.text_input("Search College, Branch, or City", placeholder="e.g., CSE, SGSITS, Indore, IT...")
+            f1, f2 = st.columns(2)
+            with f1:
+                chance_filter = st.multiselect("Admission Chance", ["Safe", "Moderate", "Dream"], default=[])
+            with f2:
+                cities = sorted(results_df['City'].unique().tolist())
+                city_filter = st.multiselect("City", cities, default=[])
 
         filtered = results_df.copy()
         if chance_filter:
@@ -277,10 +329,31 @@ else:
                 filtered['City'].str.lower().str.contains(q)
             ]
 
-        # 3. Tabs for Table View & Card View
-        tab1, tab2 = st.tabs(["📋 Detailed Table View", "🗂️ Top Recommendations (Cards)"])
+        # 3. Tabs (Cards View FIRST so mobile users see clean cards immediately)
+        tab1, tab2 = st.tabs(["🗂️ College Cards (Recommended)", "📋 Table View"])
 
         with tab1:
+            if filtered.empty:
+                st.info("No colleges match the selected filters.")
+            else:
+                st.caption(f"Showing top {min(25, len(filtered))} of {len(filtered)} matching institutes:")
+                for _, row in filtered.head(25).iterrows():
+                    chance_cls = row['Chance'].lower()
+                    badge_icon = "🟢" if chance_cls == "safe" else ("🟡" if chance_cls == "moderate" else "🔴")
+                    branches_html = "".join([f'<span class="branch-pill">{b.strip()}</span>' for b in row['Eligible Branches'].split(',')])
+                    
+                    st.markdown(f"""
+                    <div class="college-card {chance_cls}">
+                        <div class="card-header">
+                            <div class="college-name">{row['College Name']}</div>
+                            <span class="chance-badge">{badge_icon} {row['Chance']}</span>
+                        </div>
+                        <div class="college-meta">📍 {row['City']} &nbsp;•&nbsp; 📊 Est. Cutoff: <b>{row['Best Cutoff']:,}</b></div>
+                        <div>{branches_html}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+        with tab2:
             badge_map = {'Safe': '🟢 Safe', 'Moderate': '🟡 Moderate', 'Dream': '🔴 Dream'}
             display_df = filtered.copy()
             display_df['Chance'] = display_df['Chance'].map(badge_map)
@@ -298,31 +371,13 @@ else:
                 }
             )
 
+        # Download button accessible cleanly at the bottom
+        if not filtered.empty:
             csv = filtered.to_csv(index=False).encode('utf-8')
             st.download_button(
                 label="📥 Download College List (CSV)",
                 data=csv,
                 file_name=f"Smart_College_Predictor_Rank_{st.session_state.get('searched_rank', '')}.csv",
                 mime="text/csv",
+                use_container_width=True
             )
-
-        with tab2:
-            if filtered.empty:
-                st.info("No colleges match the selected filters.")
-            else:
-                st.caption(f"Displaying top {min(20, len(filtered))} matching institutes:")
-                for _, row in filtered.head(20).iterrows():
-                    chance_cls = row['Chance'].lower()
-                    badge_icon = "🟢" if chance_cls == "safe" else ("🟡" if chance_cls == "moderate" else "🔴")
-                    branches_html = "".join([f'<span class="branch-pill">{b.strip()}</span>' for b in row['Eligible Branches'].split(',')])
-                    
-                    st.markdown(f"""
-                    <div class="college-card {chance_cls}">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <div class="college-name">{row['College Name']}</div>
-                            <span style="font-weight: 700; font-size: 0.9rem; color: #111827;">{badge_icon} {row['Chance']}</span>
-                        </div>
-                        <div class="college-meta">📍 {row['City']} &nbsp;|&nbsp; 📊 Estimated Closing Rank: <b>{row['Best Cutoff']:,}</b></div>
-                        <div>{branches_html}</div>
-                    </div>
-                    """, unsafe_allow_html=True)
